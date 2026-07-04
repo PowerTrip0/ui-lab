@@ -1,0 +1,446 @@
+<style>
+  /* ============ TOKENS — deliberately single-theme (cyberpunk console) ============ */
+  :root{
+    --void:#090D16; --obsidian:#0B0F19; --panel:#10161F; --panel-2:#131B27;
+    --border:#1B2634; --border-2:#26374B; --grid:#0F1826;
+    --cyan:#00F0FF; --emerald:#00FF87; --pink:#FF007A; --amber:#FFB800; --violet:#8B7BFF;
+    --text:#C8D2E0; --muted:#6B7C96; --dim:#3A4A63;
+    --font-mono:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,Consolas,monospace;
+    --glow-cyan:0 0 8px rgba(0,240,255,.55); --glow-em:0 0 8px rgba(0,255,135,.5);
+    --glow-pink:0 0 10px rgba(255,0,122,.6);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--void); color:var(--text); font-family:var(--font-mono);
+    font-size:13px; line-height:1.45; -webkit-font-smoothing:antialiased;
+    font-variant-numeric:tabular-nums; overflow:hidden;
+    background-image:
+      linear-gradient(rgba(0,240,255,.018) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(0,240,255,.018) 1px,transparent 1px),
+      radial-gradient(1200px 600px at 15% -10%,rgba(0,240,255,.06),transparent 60%),
+      radial-gradient(1000px 500px at 100% 110%,rgba(255,0,122,.05),transparent 55%);
+    background-size:34px 34px,34px 34px,100% 100%,100% 100%;
+  }
+  ::selection{background:rgba(0,240,255,.28)}
+  .num{font-variant-numeric:tabular-nums}
+  .mut{color:var(--muted)} .dim{color:var(--dim)}
+  .cy{color:var(--cyan)} .em{color:var(--emerald)} .pk{color:var(--pink)} .am{color:var(--amber)}
+
+  /* ============ SHELL ============ */
+  .app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:10px;gap:10px}
+  .topbar{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    border:1px solid var(--border-2);background:linear-gradient(90deg,var(--panel),rgba(16,22,31,.4));
+    padding:8px 14px;position:relative;overflow:hidden;
+  }
+  .topbar::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(0,240,255,.06),transparent);
+    transform:translateX(-100%);animation:sweep 7s linear infinite}
+  @keyframes sweep{to{transform:translateX(100%)}}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+  .brand b{color:var(--cyan);text-shadow:var(--glow-cyan)}
+  .brand .sub{color:var(--dim);font-weight:400;letter-spacing:.2em;font-size:10.5px}
+  .vitals{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap;align-items:center}
+  .vital{display:flex;flex-direction:column;line-height:1.1}
+  .vital .k{font-size:9px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+  .vital .v{font-size:13px;font-weight:600}
+  .clock{font-size:13px;color:var(--cyan);letter-spacing:.08em;text-shadow:var(--glow-cyan)}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;box-shadow:0 0 6px currentColor}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-2);padding:3px 9px;
+    font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+  /* ============ GRID ============ */
+  .grid{display:grid;grid-template-columns:35fr 40fr 25fr;gap:10px;flex:1;min-height:0}
+  .col{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;padding-right:2px}
+  .col::-webkit-scrollbar{width:6px} .col::-webkit-scrollbar-thumb{background:var(--border-2)}
+  .col::-webkit-scrollbar-track{background:transparent}
+
+  /* ============ CARD ============ */
+  .card{border:1px solid var(--border);background:
+    linear-gradient(180deg,rgba(19,27,39,.55),rgba(11,15,25,.55));position:relative;display:flex;flex-direction:column}
+  .card::after{content:"";position:absolute;top:0;left:0;width:10px;height:10px;
+    border-top:1px solid var(--cyan);border-left:1px solid var(--cyan);opacity:.7}
+  .card>.hd{display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid var(--border);
+    text-transform:uppercase;letter-spacing:.14em;font-size:10.5px;color:var(--muted)}
+  .hd .ic{color:var(--cyan);display:flex}
+  .hd .tag{margin-left:auto;font-size:9px;color:var(--dim);letter-spacing:.12em}
+  .bd{padding:11px}
+  .grow{flex:1;min-height:0}
+  svg.i{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ============ FINANCE ============ */
+  .networth{font-size:38px;font-weight:700;color:var(--emerald);letter-spacing:-.01em;text-shadow:var(--glow-em);line-height:1}
+  .nw-row{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+  .delta{color:var(--emerald);font-size:12px} .delta.neg{color:var(--pink)}
+  .alloc{display:flex;height:9px;margin-top:14px;border:1px solid var(--border-2);overflow:hidden}
+  .alloc i{height:100%}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:12px}
+  .lg{display:flex;align-items:center;gap:7px;font-size:11px}
+  .lg .sw{width:8px;height:8px;flex:none} .lg .amt{margin-left:auto;color:var(--muted)}
+  .heat{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  .tile{border:1px solid var(--border);padding:7px 6px;display:flex;flex-direction:column;gap:3px;position:relative;background:rgba(0,0,0,.2)}
+  .tile .sym{font-size:11px;font-weight:600;letter-spacing:.04em}
+  .tile .chg{font-size:10.5px;font-weight:600}
+  .tile.up{border-color:rgba(0,255,135,.35)} .tile.up .chg{color:var(--emerald)}
+  .tile.dn{border-color:rgba(255,0,122,.35)} .tile.dn .chg{color:var(--pink)}
+  .tile.up::before,.tile.dn::before{content:"";position:absolute;inset:0;opacity:0;pointer-events:none}
+  .tile.up::before{background:radial-gradient(circle at 50% 120%,rgba(0,255,135,.18),transparent 70%)}
+  .tile.dn::before{background:radial-gradient(circle at 50% 120%,rgba(255,0,122,.2),transparent 70%)}
+  .flash::before{animation:flash 1.1s ease-out}
+  @keyframes flash{0%{opacity:1}100%{opacity:0}}
+  .exp{display:flex;flex-direction:column;gap:9px}
+  .exprow{display:flex;flex-direction:column;gap:4px}
+  .exhead{display:flex;justify-content:space-between;font-size:11px}
+  .bar{height:5px;background:var(--grid);border:1px solid var(--border);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--cyan);box-shadow:var(--glow-cyan)}
+  .bar.warn i{background:var(--amber);box-shadow:0 0 8px rgba(255,184,0,.5)}
+  .bar.over i{background:var(--pink);box-shadow:var(--glow-pink)}
+  .anom{display:flex;align-items:flex-start;gap:8px;border:1px solid rgba(255,0,122,.4);
+    background:rgba(255,0,122,.07);padding:8px 10px;font-size:11px;color:#ffd0e4}
+  .anom .ic{color:var(--pink);flex:none;margin-top:1px}
+
+  /* ============ ORG CHART ============ */
+  .org{position:relative;padding:6px 4px}
+  .node{position:absolute;border:1px solid var(--border-2);background:var(--panel);padding:6px 9px;
+    font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;z-index:2}
+  .node .st{font-size:8.5px;letter-spacing:.14em;margin-top:2px}
+  .node.sup{border-color:var(--violet);box-shadow:0 0 12px rgba(139,123,255,.35)}
+  .node.sup b{color:var(--violet)}
+  .node.run{border-color:rgba(0,255,135,.5)} .node.run .st{color:var(--emerald)}
+  .node.busy{border-color:rgba(0,240,255,.5)} .node.busy .st{color:var(--cyan)}
+  .node.wait{border-color:rgba(255,184,0,.55)} .node.wait .st{color:var(--amber)}
+  .org svg.wires{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+  .wire{stroke:var(--border-2);stroke-width:1.4;fill:none}
+  .wire.live{stroke:var(--cyan);stroke-dasharray:4 6;animation:flow 1s linear infinite;filter:drop-shadow(0 0 3px rgba(0,240,255,.6))}
+  @keyframes flow{to{stroke-dashoffset:-20}}
+
+  /* ============ TERMINAL ============ */
+  .term{background:#060A12;border:1px solid var(--border);height:170px;overflow:hidden;padding:8px 10px;
+    font-size:11px;line-height:1.55;position:relative}
+  .term .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.92}
+  .term .ts{color:var(--dim)} .term .ag{color:var(--cyan)} .term .tok{color:var(--amber)}
+  .term .ok{color:var(--emerald)} .term .er{color:var(--pink)}
+  .cursor{display:inline-block;width:7px;height:12px;background:var(--cyan);vertical-align:middle;
+    box-shadow:var(--glow-cyan);animation:blink 1s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* ============ AGENT MATRIX ============ */
+  table.mx{width:100%;border-collapse:collapse;font-size:11px}
+  .mx th{text-align:left;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+    padding:5px 8px;border-bottom:1px solid var(--border)}
+  .mx td{padding:6px 8px;border-bottom:1px solid var(--grid)}
+  .mx td.r{text-align:right}
+  .state{display:inline-flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+  .state.run{color:var(--emerald)} .state.idle{color:var(--muted)} .state.wait{color:var(--amber)} .state.err{color:var(--pink)}
+  .state.run .dot{color:var(--emerald);animation:pulse 1.3s ease-in-out infinite}
+  .state.wait .dot{color:var(--amber);animation:pulse 1.3s ease-in-out infinite}
+  .state.err .dot{color:var(--pink);animation:pulse .8s ease-in-out infinite}
+  .state.idle .dot{color:var(--dim)}
+  @keyframes pulse{50%{opacity:.35;transform:scale(.85)}}
+
+  /* ============ CHAT ============ */
+  .chat{display:flex;flex-direction:column;height:100%;min-height:0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 11px;border-bottom:1px solid var(--border)}
+  .chip{border:1px solid var(--border-2);color:var(--cyan);padding:4px 9px;font-size:10.5px;cursor:pointer;
+    letter-spacing:.04em;background:rgba(0,240,255,.05);transition:.15s;user-select:none}
+  .chip:hover{background:rgba(0,240,255,.14);box-shadow:var(--glow-cyan)}
+  .chip:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  .log{flex:1;overflow-y:auto;padding:12px 11px;display:flex;flex-direction:column;gap:12px;min-height:0}
+  .log::-webkit-scrollbar{width:5px}.log::-webkit-scrollbar-thumb{background:var(--border-2)}
+  .msg{display:flex;flex-direction:column;gap:5px;max-width:96%}
+  .msg .who{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .msg .txt{border:1px solid var(--border);padding:8px 10px;font-size:11.5px;line-height:1.5;background:var(--panel)}
+  .msg.me{align-self:flex-end;align-items:flex-end}
+  .msg.me .txt{border-color:var(--border-2);background:rgba(0,240,255,.06);color:#dff8ff}
+  .msg.ai .who{color:var(--cyan)} .msg.ai .txt{border-color:rgba(0,240,255,.3)}
+  .msg .chartwrap{border:1px solid var(--border);background:#060A12;padding:8px;margin-top:2px}
+  .msg .chartcap{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .inbar{display:flex;gap:8px;padding:10px 11px;border-top:1px solid var(--border)}
+  .inbar input{flex:1;background:#060A12;border:1px solid var(--border-2);color:var(--text);
+    font-family:var(--font-mono);font-size:11.5px;padding:8px 10px;outline:none}
+  .inbar input:focus{border-color:var(--cyan);box-shadow:var(--glow-cyan)}
+  .inbar button{border:1px solid var(--cyan);color:var(--void);background:var(--cyan);font-family:var(--font-mono);
+    font-weight:700;letter-spacing:.1em;padding:0 14px;cursor:pointer;font-size:11px;text-transform:uppercase;box-shadow:var(--glow-cyan)}
+  .inbar button:hover{background:#5ff6ff}
+
+  .orb{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan),0 0 20px var(--cyan);
+    animation:pulse 1.6s ease-in-out infinite}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  @media (max-width:1080px){
+    body{overflow:auto}
+    .app{height:auto}
+    .grid{grid-template-columns:1fr}
+    .col{overflow:visible}
+    .term{height:150px}
+    .chat{height:70vh}
+  }
+</style>
+
+<div class="app">
+  <!-- ===================== TOP BAR ===================== -->
+  <header class="topbar">
+    <div class="brand"><span class="orb"></span> <b>CLAUDE&#8209;AI&#8209;PC</b> <span>//</span> MISSION&nbsp;CONTROL <span class="sub">v4.8 · life-os</span></div>
+    <div class="vitals">
+      <span class="pill"><span class="dot" style="color:var(--emerald)"></span> ALL SYSTEMS NOMINAL</span>
+      <div class="vital"><span class="k">CPU</span><span class="v cy num" id="v-cpu">17%</span></div>
+      <div class="vital"><span class="k">MEM</span><span class="v cy num" id="v-mem">41%</span></div>
+      <div class="vital"><span class="k">NET</span><span class="v cy num" id="v-net">2.4 MB/s</span></div>
+      <div class="vital"><span class="k">UPTIME</span><span class="v num">6d 04:12</span></div>
+      <div class="vital"><span class="k">SYS TIME</span><span class="v clock num" id="clock">--:--:--</span></div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- ============================================================= COLUMN 1 · FINANCE -->
+    <section class="col">
+      <div class="card">
+        <div class="hd"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></span> Net Worth <span class="tag">LIVE · USD</span></div>
+        <div class="bd">
+          <div class="networth num" id="networth">$0</div>
+          <div class="nw-row"><span class="delta num" id="nw-delta">▲ +$3,240 (+0.67%)</span><span class="mut" style="font-size:10px">TODAY</span></div>
+          <div class="alloc" id="alloc">
+            <i style="width:13%;background:var(--cyan)"></i>
+            <i style="width:44%;background:var(--emerald)"></i>
+            <i style="width:18%;background:var(--amber)"></i>
+            <i style="width:25%;background:var(--violet)"></i>
+          </div>
+          <div class="legend">
+            <div class="lg"><span class="sw" style="background:var(--cyan)"></span> Cash <span class="amt num">$62,3k</span></div>
+            <div class="lg"><span class="sw" style="background:var(--emerald)"></span> Stocks <span class="amt num">$214,4k</span></div>
+            <div class="lg"><span class="sw" style="background:var(--amber)"></span> Crypto <span class="amt num">$88,1k</span></div>
+            <div class="lg"><span class="sw" style="background:var(--violet)"></span> AI Capital <span class="amt num">$122,5k</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card grow">
+        <div class="hd"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span> Portfolio Heatmap <span class="tag" id="heat-tag">STREAMING</span></div>
+        <div class="bd"><div class="heat" id="heat"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="hd"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span> Automated Expense Log <span class="tag">CYCLE · JUL</span></div>
+        <div class="bd">
+          <div class="anom" id="anom"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span> <span><b>ANOMALY:</b> OpenAI API over&#8209;budget by <b class="pk num">$42</b> — projected <span class="num">$192</span> / <span class="num">$150</span> cap</span></div>
+          <div class="exp" style="margin-top:11px" id="exp"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= COLUMN 2 · MISSION CONTROL -->
+    <section class="col">
+      <div class="card">
+        <div class="hd"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M9 9h6v6H9z"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg></span> Orchestration Graph <span class="tag">SUPERVISOR · 3 WORKERS</span></div>
+        <div class="bd">
+          <div class="org" id="org" style="height:150px">
+            <svg class="wires" viewBox="0 0 600 150" preserveAspectRatio="none">
+              <path class="wire live" d="M300 42 C300 78, 110 70, 110 96"/>
+              <path class="wire live" d="M300 42 C300 82, 300 82, 300 96"/>
+              <path class="wire" d="M300 42 C300 78, 490 70, 490 96"/>
+            </svg>
+            <div class="node sup" style="left:50%;top:12px;transform:translateX(-50%)"><b>◈ SUPERVISOR LLM</b><div class="st">opus-4.8 · routing</div></div>
+            <div class="node busy" style="left:110px;top:98px;transform:translateX(-50%)">Finance Agent<div class="st">◉ RUNNING</div></div>
+            <div class="node run" style="left:50%;top:98px;transform:translateX(-50%)">Scraper Agent<div class="st">◉ RUNNING</div></div>
+            <div class="node wait" style="left:490px;top:98px;transform:translateX(-50%)">Dev Agent<div class="st">◉ AWAITING APPROVAL</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg></span> Worker Stream <span class="tag"><span id="tok-rate" class="am num">1,180</span> tok/s · <span class="cy">ctx 62%</span></span></div>
+        <div class="bd" style="padding:0"><div class="term" id="term"></div></div>
+      </div>
+
+      <div class="card grow">
+        <div class="hd"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span> Agent Health Matrix <span class="tag" id="cost-total">BURN $0.00</span></div>
+        <div class="bd" style="padding:4px 4px 8px">
+          <table class="mx"><thead><tr><th>Agent</th><th>State</th><th class="r">Latency</th><th class="r">Cost</th></tr></thead>
+          <tbody id="mx"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= COLUMN 3 · AUTO-ANALYST -->
+    <section class="col" style="overflow:hidden">
+      <div class="card" style="height:100%">
+        <div class="hd"><span class="orb" style="width:8px;height:8px"></span> Auto&#8209;Analyst <span class="tag">GPT×CLAUDE · ONLINE</span></div>
+        <div class="chat">
+          <div class="chips">
+            <span class="chip" tabindex="0" data-p="/analyze-portfolio">/analyze&#8209;portfolio</span>
+            <span class="chip" tabindex="0" data-p="/agent-efficiency">/agent&#8209;efficiency</span>
+            <span class="chip" tabindex="0" data-p="/predict-spend">/predict&#8209;spend</span>
+          </div>
+          <div class="log" id="log">
+            <div class="msg ai"><span class="who">Auto-Analyst</span><div class="txt">Morning, Alvaro. Systems nominal — <span class="em">3 agents live</span>, one holding for your approval. Net worth <span class="em">+0.67%</span> on the day. Ask me anything, or tap a quick&#8209;prompt.</div></div>
+            <div class="msg me"><span class="who">You</span><div class="txt">/analyze-portfolio</div></div>
+            <div class="msg ai"><span class="who">Auto-Analyst</span>
+              <div class="txt">Allocation is tilting heavy into <b class="am">Crypto</b> (18% vs 12% target). AI Capital is your fastest-growing sleeve. Here's the 30&#8209;day trajectory:</div>
+              <div class="chartwrap"><div class="chartcap">Net Worth · 30D</div><canvas width="300" height="90" data-chart="line"></canvas></div>
+            </div>
+          </div>
+          <form class="inbar" id="inbar" autocomplete="off">
+            <input id="inp" placeholder="Query the life-OS…" aria-label="Message the Auto-Analyst"/>
+            <button type="submit">SEND</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  /* ---- clock ---- */
+  function tick(){var d=new Date();document.getElementById('clock').textContent=d.toTimeString().slice(0,8);}
+  tick(); setInterval(tick,1000);
+
+  /* ---- vitals jitter ---- */
+  function jit(id,base,spread,suf){var el=document.getElementById(id);setInterval(function(){
+    var v=Math.max(2,base+(Math.random()*spread*2-spread));el.textContent=(suf==='MB/s'?v.toFixed(1)+' MB/s':Math.round(v)+'%');
+  },2200);}
+  if(!reduce){jit('v-cpu',17,9);jit('v-mem',41,6);jit('v-net',2.4,1.6,'MB/s');}
+
+  /* ---- net worth count-up ---- */
+  (function(){var el=document.getElementById('networth'),target=487320,t0=null,dur=1400;
+    function fmt(n){return '$'+Math.round(n).toLocaleString('en-US');}
+    if(reduce){el.textContent=fmt(target);return;}
+    function step(ts){if(!t0)t0=ts;var p=Math.min((ts-t0)/dur,1);var e=1-Math.pow(1-p,3);el.textContent=fmt(target*e);if(p<1)requestAnimationFrame(step);}
+    requestAnimationFrame(step);
+    // slow live drift after settle
+    setTimeout(function(){setInterval(function(){target+=Math.round((Math.random()*2-.9)*40);el.textContent=fmt(target);},3500);},1600);
+  })();
+
+  /* ---- heatmap ---- */
+  var syms=[['NVDA',2.41],['TSLA',-1.20],['BTC',3.88],['ETH',1.54],['SPY',0.42],['AAPL',-0.31],['MSFT',0.88],['SOL',5.12],['AMD',-2.05],['META',1.13],['GOOG',0.27],['ANTH',4.60]];
+  var heat=document.getElementById('heat');
+  syms.forEach(function(s){var d=document.createElement('div');d.className='tile '+(s[1]>=0?'up':'dn');
+    d.innerHTML='<span class="sym">'+s[0]+'</span><span class="chg">'+(s[1]>=0?'+':'')+s[1].toFixed(2)+'%</span>';
+    d.dataset.v=s[1];heat.appendChild(d);});
+  if(!reduce)setInterval(function(){var tiles=heat.children;var t=tiles[Math.floor(Math.random()*tiles.length)];
+    var v=parseFloat(t.dataset.v)+(Math.random()*.8-.4);t.dataset.v=v;
+    t.className='tile '+(v>=0?'up':'dn')+' flash';
+    t.querySelector('.chg').textContent=(v>=0?'+':'')+v.toFixed(2)+'%';
+    t.querySelector('.chg').className='chg';
+    setTimeout(function(){t.classList.remove('flash')},1200);
+  },900);
+
+  /* ---- expenses ---- */
+  var exp=[['Anthropic API',128,150,'warn'],['OpenAI API',192,150,'over'],['AWS · NAS',67,120,''],['Groceries',430,600,''],['Subscriptions',88,100,'warn']];
+  var ex=document.getElementById('exp');
+  exp.forEach(function(e){var pct=Math.min(e[1]/e[2]*100,100);
+    var r=document.createElement('div');r.className='exprow';
+    r.innerHTML='<div class="exhead"><span>'+e[0]+'</span><span class="mut num">$'+e[1]+' / $'+e[2]+'</span></div>'+
+      '<div class="bar '+e[3]+'"><i style="width:'+pct+'%"></i></div>';
+    ex.appendChild(r);});
+
+  /* ---- terminal stream ---- */
+  var term=document.getElementById('term');
+  var agents=['finance-agent','scraper-agent','dev-agent','context-keeper','historian'];
+  var tasks=['reconcile ledger','fetch market snapshot','diff branch feat/ui','fold session notes','index tier-2 docs','embed 42 records','stat DB mtime','lease acquired','commit be26fe4','ACL verify pass'];
+  var seed=[
+    ['ok','historian','boot bind → 192.168.50.10:8787','200'],
+    ['','finance-agent','reconcile ledger','1,240 tok'],
+    ['','scraper-agent','fetch market snapshot','880 tok'],
+    ['er','dev-agent','awaiting human approval','HOLD'],
+  ];
+  function line(kind,ag,task,meta){
+    var ts=new Date().toTimeString().slice(0,8);
+    var el=document.createElement('div');el.className='ln';
+    var mc = meta==='HOLD'?'er':(/tok/.test(meta)?'tok':'ok');
+    el.innerHTML='<span class="ts">'+ts+'</span> <span class="ag">'+ag+'</span> · '+task+' <span class="'+mc+'">'+meta+'</span>';
+    term.appendChild(el);
+    while(term.children.length>40)term.removeChild(term.firstChild);
+    term.scrollTop=term.scrollHeight;
+  }
+  seed.forEach(function(s){line(s[0],s[1],s[2],s[3]);});
+  var cur=document.createElement('div');cur.className='ln';cur.innerHTML='<span class="ag">›</span> <span class="cursor"></span>';term.appendChild(cur);
+  if(!reduce)setInterval(function(){
+    var ag=agents[Math.floor(Math.random()*agents.length)];
+    var tk=tasks[Math.floor(Math.random()*tasks.length)];
+    var tok=(Math.floor(Math.random()*1800)+200).toLocaleString()+' tok';
+    term.removeChild(cur);line('',ag,tk,tok);term.appendChild(cur);term.scrollTop=term.scrollHeight;
+    document.getElementById('tok-rate').textContent=(Math.floor(Math.random()*900)+700).toLocaleString();
+  },1600);
+
+  /* ---- agent matrix ---- */
+  var mx=[
+    {a:'finance-agent',s:'run',l:340,c:0.082},
+    {a:'scraper-agent',s:'run',l:210,c:0.041},
+    {a:'dev-agent',s:'wait',l:0,c:0.140},
+    {a:'context-keeper',s:'idle',l:0,c:0.003},
+    {a:'red-team',s:'idle',l:0,c:0.000},
+    {a:'security-warden',s:'err',l:0,c:0.021}
+  ];
+  var labels={run:'RUNNING',idle:'IDLE',wait:'AWAITING',err:'ERROR'};
+  var body=document.getElementById('mx');
+  function renderMx(){
+    var total=0;body.innerHTML='';
+    mx.forEach(function(m){total+=m.c;
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td>'+m.a+'</td>'+
+        '<td><span class="state '+m.s+'"><span class="dot"></span>'+labels[m.s]+'</span></td>'+
+        '<td class="r num '+(m.l>500?'am':'')+'">'+(m.l?m.l+'ms':'—')+'</td>'+
+        '<td class="r num em">$'+m.c.toFixed(3)+'</td>';
+      body.appendChild(tr);});
+    document.getElementById('cost-total').textContent='BURN $'+total.toFixed(3);
+  }
+  renderMx();
+  if(!reduce)setInterval(function(){mx.forEach(function(m){
+    if(m.s==='run'){m.l=Math.max(90,m.l+Math.round(Math.random()*80-40));m.c+=Math.random()*0.004;}
+  });renderMx();},1700);
+
+  /* ---- canvas charts ---- */
+  function drawLine(cv){var x=cv.getContext('2d'),w=cv.width,h=cv.height,n=30,pad=6;
+    var pts=[];var y=h*0.7;for(var i=0;i<n;i++){y+=(Math.random()*14-6)-(i>15?2:0);y=Math.max(pad,Math.min(h-pad,y));pts.push(y);}
+    pts[n-1]=pad+4;
+    x.clearRect(0,0,w,h);
+    x.strokeStyle='rgba(255,255,255,.05)';for(var g=1;g<3;g++){x.beginPath();x.moveTo(0,h/3*g);x.lineTo(w,h/3*g);x.stroke();}
+    var grad=x.createLinearGradient(0,0,0,h);grad.addColorStop(0,'rgba(0,255,135,.35)');grad.addColorStop(1,'rgba(0,255,135,0)');
+    x.beginPath();x.moveTo(pad,pts[0]);for(i=1;i<n;i++)x.lineTo(pad+i*((w-pad*2)/(n-1)),pts[i]);
+    x.lineTo(w-pad,h);x.lineTo(pad,h);x.closePath();x.fillStyle=grad;x.fill();
+    x.beginPath();x.moveTo(pad,pts[0]);for(i=1;i<n;i++)x.lineTo(pad+i*((w-pad*2)/(n-1)),pts[i]);
+    x.strokeStyle='#00FF87';x.lineWidth=1.6;x.shadowColor='#00FF87';x.shadowBlur=6;x.stroke();x.shadowBlur=0;
+    var ex=w-pad,ey=pts[n-1];x.beginPath();x.arc(ex,ey,2.6,0,7);x.fillStyle='#00FF87';x.fill();
+  }
+  function drawBars(cv){var x=cv.getContext('2d'),w=cv.width,h=cv.height,d=[62,88,34,120,54,96,42],pad=6;
+    x.clearRect(0,0,w,h);var bw=(w-pad*2)/d.length-4,mx=Math.max.apply(null,d);
+    d.forEach(function(v,i){var bh=(v/mx)*(h-pad*2);var bx=pad+i*((w-pad*2)/d.length);
+      x.fillStyle=i===3?'#FF007A':'#00F0FF';x.shadowColor=x.fillStyle;x.shadowBlur=5;
+      x.fillRect(bx,h-pad-bh,bw,bh);});x.shadowBlur=0;
+  }
+  function paintCharts(scope){(scope||document).querySelectorAll('canvas[data-chart]').forEach(function(cv){
+    if(cv.dataset.done)return;cv.dataset.done=1;
+    if(cv.dataset.chart==='line')drawLine(cv);else drawBars(cv);});}
+  paintCharts();
+
+  /* ---- chat ---- */
+  var log=document.getElementById('log');
+  function esc(s){return s.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  function add(who,cls,html){var m=document.createElement('div');m.className='msg '+cls;
+    m.innerHTML='<span class="who">'+who+'</span><div class="txt">'+html+'</div>';log.appendChild(m);log.scrollTop=log.scrollHeight;return m;}
+  function addChart(intro,cap,type){var m=document.createElement('div');m.className='msg ai';
+    m.innerHTML='<span class="who">Auto-Analyst</span><div class="txt">'+intro+'</div>'+
+      '<div class="chartwrap"><div class="chartcap">'+cap+'</div><canvas width="300" height="90" data-chart="'+type+'"></canvas></div>';
+    log.appendChild(m);paintCharts(m);log.scrollTop=log.scrollHeight;}
+  var replies={
+    '/analyze-portfolio':function(){addChart('Rebalance signal: trim <b class="am">Crypto</b> back toward 12% and rotate into <b class="em">AI Capital</b>. Risk-adjusted return improves ~1.3%. 30&#8209;day curve:','Net Worth · 30D','line');},
+    '/agent-efficiency':function(){addChart('<b class="cy">scraper-agent</b> is your cost/leverage leader (210ms, $0.041). <b class="pk">dev-agent</b> is blocked on your approval. Cost by agent, this cycle:','Token Burn · by agent','bars');},
+    '/predict-spend':function(){add('Auto-Analyst','ai','Projected month-end: <b class="pk num">$2,140</b> vs <b class="num">$1,900</b> budget. Driver is <b class="pk">OpenAI API</b> overage — cap it or shift traffic to Haiku and you land at <b class="em num">$1,880</b>.');}
+  };
+  function respond(p){var key=p.trim().toLowerCase();
+    if(replies[key]){setTimeout(replies[key],380);return;}
+    setTimeout(function(){add('Auto-Analyst','ai','Parsed <span class="cy">“'+esc(p)+'”</span> → querying historian + 3 agents… nothing critical flagged. Net worth <span class="em">+0.67%</span>, one agent awaiting your approval on the Dev branch.');},380);
+  }
+  document.querySelectorAll('.chip').forEach(function(c){
+    function go(){add('You','me',esc(c.dataset.p));respond(c.dataset.p);}
+    c.addEventListener('click',go);
+    c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+  });
+  document.getElementById('inbar').addEventListener('submit',function(e){e.preventDefault();
+    var inp=document.getElementById('inp');var v=inp.value.trim();if(!v)return;
+    add('You','me',esc(v));inp.value='';respond(v);});
+})();
+</script>

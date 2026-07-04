@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life-OS · UI Lab</title>
+<style>
+  :root{--bg:#0a0c12;--bar:#11141d;--line:#20242f;--text:#e7eaf3;--muted:#8b93a8;--accent:#6e8bff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--text);font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;
+    display:flex;flex-direction:column;height:100vh;height:100dvh}
+  header{background:var(--bar);border-bottom:1px solid var(--line);padding:9px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px;letter-spacing:-.01em}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(110,139,255,.18)}
+  .brand small{color:var(--muted);font-weight:400;font-size:11px}
+  .tabs{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px;scrollbar-width:thin}
+  .tabs::-webkit-scrollbar{height:5px}.tabs::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+  .tab{white-space:nowrap;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;
+    padding:6px 13px;font-size:12.5px;cursor:pointer;font-family:inherit;transition:.13s}
+  .tab:hover{color:var(--text);border-color:#2e3547}
+  .tab.on{background:rgba(110,139,255,.14);color:var(--accent);border-color:rgba(110,139,255,.4)}
+  .note{color:var(--muted);font-size:11px;white-space:nowrap}
+  .open{color:var(--accent);font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+  main{flex:1;min-height:0;position:relative;background:#000}
+  iframe{width:100%;height:100%;border:0;display:block}
+  .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span> Life-OS · UI Lab <small>mock-data iterations</small></div>
+    <div class="tabs" id="tabs"></div>
+    <span class="note" id="note"></span>
+    <a class="open" id="openNew" href="#" target="_blank" rel="noopener">Open ↗</a>
+  </header>
+  <main><iframe id="frame" title="UI iteration preview"></iframe><div class="empty" id="empty" hidden>Pick an iteration above.</div></main>
+
+<script>
+  // Registry of iterations — newest additions go at the top of their group.
+  var ITER = [
+    {id:"vectorline-os",        name:"Vectorline · Full Nav",     file:"iterations/vectorline-os.html",            tag:"structure locked"},
+    {id:"vectorline-home",      name:"Vectorline · Home",         file:"iterations/vectorline-home.html"},
+    {id:"quantflow-financial",  name:"QuantFlow · Financial",     file:"iterations/trial-quantflow-financial.html", tag:"aura harvest"},
+    {id:"cyberpunk",            name:"Cyberpunk (retired)",       file:"iterations/cyberpunk-mission-control.html", tag:"too much"}
+  ];
+  var tabs=document.getElementById('tabs'),frame=document.getElementById('frame'),
+      note=document.getElementById('note'),openNew=document.getElementById('openNew');
+  function select(it){
+    frame.src=it.file; openNew.href=it.file;
+    note.textContent=it.tag?("· "+it.tag):"";
+    [].forEach.call(tabs.children,function(b){b.classList.toggle('on',b.dataset.id===it.id);});
+    try{location.hash=it.id;}catch(e){}
+  }
+  ITER.forEach(function(it){
+    var b=document.createElement('button');b.className='tab';b.textContent=it.name;b.dataset.id=it.id;
+    b.onclick=function(){select(it);};tabs.appendChild(b);
+  });
+  var start=ITER[0];
+  if(location.hash){var h=location.hash.slice(1),m=ITER.filter(function(x){return x.id===h;})[0];if(m)start=m;}
+  select(start);
+</script>
+</body>
+</html>

@@ -1,0 +1,378 @@
+<style>
+  /* ================= VECTORLINE · tokens (dark default, light alt) ================= */
+  :root{
+    --bg:#0B0D14; --surface:#12151F; --surface-2:#161A26; --raised:#1A1F2E;
+    --line:#232838; --line-2:#2E3547;
+    --text:#E7EAF3; --muted:#8B93A8; --dim:#565E72;
+    --accent:#6E8BFF; --accent-2:#38BDF8; --accent-soft:rgba(110,139,255,.14);
+    --pos:#34D399; --neg:#F87171; --warn:#FBBF24;
+    --shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 12px 30px -18px rgba(0,0,0,.6);
+    --mesh:rgba(110,139,255,.5);
+  }
+  @media (prefers-color-scheme:light){:root{
+    --bg:#F6F7FB; --surface:#FFFFFF; --surface-2:#FCFDFF; --raised:#FFFFFF;
+    --line:#E7EAF2; --line-2:#DBE0EC;
+    --text:#161B27; --muted:#616B80; --dim:#9AA3B5;
+    --accent:#4F6FF5; --accent-2:#0EA5E9; --accent-soft:rgba(79,111,245,.10);
+    --pos:#0F9D6B; --neg:#E5484D; --warn:#D89311;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 12px 30px -20px rgba(16,24,40,.25);
+    --mesh:rgba(79,111,245,.4);
+  }}
+  :root[data-theme="dark"]{--bg:#0B0D14;--surface:#12151F;--surface-2:#161A26;--raised:#1A1F2E;--line:#232838;--line-2:#2E3547;--text:#E7EAF3;--muted:#8B93A8;--dim:#565E72;--accent:#6E8BFF;--accent-2:#38BDF8;--accent-soft:rgba(110,139,255,.14);--pos:#34D399;--neg:#F87171;--warn:#FBBF24;--shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 30px -18px rgba(0,0,0,.6);--mesh:rgba(110,139,255,.5)}
+  :root[data-theme="light"]{--bg:#F6F7FB;--surface:#FFFFFF;--surface-2:#FCFDFF;--raised:#FFFFFF;--line:#E7EAF2;--line-2:#DBE0EC;--text:#161B27;--muted:#616B80;--dim:#9AA3B5;--accent:#4F6FF5;--accent-2:#0EA5E9;--accent-soft:rgba(79,111,245,.10);--pos:#0F9D6B;--neg:#E5484D;--warn:#D89311;--shadow:0 1px 2px rgba(16,24,40,.04),0 12px 30px -20px rgba(16,24,40,.25);--mesh:rgba(79,111,245,.4)}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Inter,system-ui,sans-serif;
+    font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;
+  }
+  .mono{font-family:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace}
+  .num{font-variant-numeric:tabular-nums}
+  ::selection{background:var(--accent-soft)}
+  a{color:inherit}
+
+  .wrap{max-width:1320px;margin:0 auto;padding:22px 24px 40px}
+
+  /* ---------- top bar ---------- */
+  .top{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+  .hello h1{font-size:22px;font-weight:600;letter-spacing:-.02em}
+  .hello p{color:var(--muted);font-size:13px;margin-top:2px}
+  .top .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .status{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface)}
+  .status .d{width:7px;height:7px;border-radius:50%;background:var(--pos);box-shadow:0 0 0 3px color-mix(in srgb,var(--pos) 22%,transparent)}
+  .toggle{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--surface);
+    color:var(--muted);cursor:pointer;display:grid;place-items:center;transition:.15s}
+  .toggle:hover{color:var(--text);border-color:var(--line-2)}
+  .avatar{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px}
+
+  svg.i{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:1fr 380px;gap:16px;align-items:start}
+  .main{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .cards2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  .card .ch{display:flex;align-items:center;gap:9px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .card .ch .t{font-size:13px;font-weight:600;letter-spacing:-.01em}
+  .card .ch .ic{width:26px;height:26px;border-radius:7px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+  .card .ch .more{margin-left:auto;font-size:12px;color:var(--muted)}
+  .card .cb{padding:16px}
+  .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;overflow:hidden}
+  .hero .cb{display:flex;align-items:center;gap:20px;min-height:150px}
+  .hero .figure{flex:1;min-width:0}
+  .hero .lbl{margin-bottom:8px}
+  .nw{font-size:40px;font-weight:650;letter-spacing:-.025em;line-height:1}
+  .nwrow{display:flex;align-items:center;gap:12px;margin-top:10px}
+  .chgpill{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;
+    color:var(--pos);background:color-mix(in srgb,var(--pos) 12%,transparent);padding:3px 9px;border-radius:999px}
+  .chgpill.neg{color:var(--neg);background:color-mix(in srgb,var(--neg) 12%,transparent)}
+  .spark{width:150px;height:60px;margin-top:14px}
+  .mesh{width:230px;height:150px;flex:none;opacity:.9}
+  @media (max-width:560px){.mesh{display:none}}
+
+  /* ---------- stat row ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 15px;box-shadow:var(--shadow)}
+  .stat .k{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .stat .v{font-size:22px;font-weight:600;margin-top:8px;letter-spacing:-.02em}
+  .stat .sub{font-size:11.5px;margin-top:4px}
+  .up{color:var(--pos)} .down{color:var(--neg)} .wn{color:var(--warn)}
+
+  /* ---------- allocation ---------- */
+  .alloc{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:6px 0 14px}
+  .alloc i{height:100%}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px}
+  .lg{display:flex;align-items:center;gap:8px;font-size:13px}
+  .lg .sw{width:9px;height:9px;border-radius:3px} .lg .a{margin-left:auto;color:var(--muted);font-size:12.5px}
+  .movers{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+  .mv{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:8px}
+  .mv:hover{background:var(--surface-2)}
+  .mv .sym{font-weight:600;font-size:13px;width:52px}
+  .mv .track{flex:1;height:6px;background:var(--line);border-radius:4px;overflow:hidden}
+  .mv .track i{display:block;height:100%;border-radius:4px}
+  .mv .pc{font-size:12.5px;font-weight:600;width:56px;text-align:right}
+
+  /* ---------- agents ---------- */
+  .agents{display:flex;flex-direction:column}
+  .ag{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
+  .ag:last-child{border-bottom:0}
+  .ag .nm{font-weight:550;font-size:13px}
+  .ag .meta{font-size:11.5px;color:var(--muted);margin-top:1px}
+  .ag .badge{margin-left:auto;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;letter-spacing:.02em}
+  .b-run{color:var(--pos);background:color-mix(in srgb,var(--pos) 13%,transparent)}
+  .b-wait{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+  .b-idle{color:var(--muted);background:var(--surface-2)}
+  .agdot{width:9px;height:9px;border-radius:50%;flex:none}
+  .live .agdot{background:var(--pos);animation:soft 2s ease-in-out infinite}
+  .waitc .agdot{background:var(--warn);animation:soft 2s ease-in-out infinite}
+  .idlec .agdot{background:var(--dim)}
+  @keyframes soft{50%{opacity:.4}}
+
+  /* ---------- chat rail ---------- */
+  .rail{position:sticky;top:22px}
+  .chat{display:flex;flex-direction:column;height:calc(100vh - 44px);max-height:760px}
+  .chat .ch .orb{width:9px;height:9px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 4px var(--accent-soft)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .chip{border:1px solid var(--line-2);color:var(--accent);background:var(--accent-soft);border-radius:999px;
+    padding:5px 11px;font-size:12px;cursor:pointer;transition:.15s;font-weight:500}
+  .chip:hover{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+  .chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .clog{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:14px}
+  .clog::-webkit-scrollbar{width:6px}.clog::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:3px}
+  .m{display:flex;flex-direction:column;gap:5px;max-width:92%}
+  .m .who{font-size:11px;color:var(--muted);letter-spacing:.02em}
+  .m .tx{padding:10px 12px;font-size:13px;line-height:1.5;border-radius:12px;border:1px solid var(--line)}
+  .m.ai .tx{background:var(--surface-2)} .m.ai .who{color:var(--accent)}
+  .m.me{align-self:flex-end;align-items:flex-end}
+  .m.me .tx{background:var(--accent);color:#fff;border-color:transparent;border-bottom-right-radius:4px}
+  .m.ai .tx{border-bottom-left-radius:4px}
+  .cwrap{margin-top:2px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:10px}
+  .cwrap .cc{font-size:11px;color:var(--muted);letter-spacing:.04em;margin-bottom:8px}
+  .inbar{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+  .inbar input{flex:1;background:var(--surface-2);border:1px solid var(--line-2);border-radius:10px;
+    color:var(--text);font-family:inherit;font-size:13px;padding:10px 12px;outline:none}
+  .inbar input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .inbar button{border:0;border-radius:10px;background:var(--accent);color:#fff;font-family:inherit;
+    font-weight:600;padding:0 15px;cursor:pointer;font-size:13px;display:grid;place-items:center}
+  .inbar button:hover{filter:brightness(1.08)}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr}
+    .rail{position:static}
+    .chat{height:70vh}
+    .stats{grid-template-columns:1fr 1fr}
+    .cards2{grid-template-columns:1fr}
+  }
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="hello">
+      <h1>Good morning, Alvaro</h1>
+      <p id="subtitle">Everything's running · 3 agents live · 1 waiting on you</p>
+    </div>
+    <div class="right">
+      <span class="status"><span class="d"></span> Systems nominal</span>
+      <button class="toggle" id="themeBtn" aria-label="Toggle theme" title="Toggle light / dark">
+        <svg class="i" id="themeIcon" viewBox="0 0 24 24"><path d="M12 3v1M12 20v1M4.2 4.2l.7.7M19.1 19.1l.7.7M3 12h1M20 12h1M4.2 19.8l.7-.7M19.1 4.9l.7-.7"/><circle cx="12" cy="12" r="4"/></svg>
+      </button>
+      <div class="avatar">A</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- ================= MAIN ================= -->
+    <div class="main">
+      <!-- HERO -->
+      <div class="card hero">
+        <div class="cb">
+          <div class="figure">
+            <div class="lbl">Total net worth</div>
+            <div class="nw num" id="nw">$0</div>
+            <div class="nwrow">
+              <span class="chgpill" id="chg">▲ 0.67% · +$3,240</span>
+              <span style="color:var(--muted);font-size:12.5px">today</span>
+            </div>
+            <canvas class="spark" id="spark" width="150" height="60"></canvas>
+          </div>
+          <canvas class="mesh" id="mesh" width="230" height="150" aria-hidden="true"></canvas>
+        </div>
+      </div>
+
+      <!-- STAT ROW -->
+      <div class="stats">
+        <div class="stat"><div class="k"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> Today P/L</div><div class="v up num">+$3,240</div><div class="sub up">▲ 0.67%</div></div>
+        <div class="stat"><div class="k"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Agents live</div><div class="v num">3<span style="color:var(--muted);font-size:14px">/6</span></div><div class="sub" style="color:var(--muted)">2 idle · 1 waiting</div></div>
+        <div class="stat"><div class="k"><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg> Approvals</div><div class="v wn num">1</div><div class="sub wn">Dev agent · branch</div></div>
+        <div class="stat"><div class="k"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Spend / budget</div><div class="v num">$1.4k<span style="color:var(--muted);font-size:14px">/1.9k</span></div><div class="sub wn">OpenAI over by $42</div></div>
+      </div>
+
+      <div class="cards2">
+        <!-- ALLOCATION -->
+        <div class="card">
+          <div class="ch"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9v9z"/></svg></span><span class="t">Allocation</span><span class="more">$487.3k</span></div>
+          <div class="cb">
+            <div class="alloc">
+              <i style="width:13%;background:var(--accent)"></i>
+              <i style="width:44%;background:var(--accent-2)"></i>
+              <i style="width:18%;background:var(--warn)"></i>
+              <i style="width:25%;background:var(--pos)"></i>
+            </div>
+            <div class="legend">
+              <div class="lg"><span class="sw" style="background:var(--accent)"></span> Cash <span class="a num">$62.3k</span></div>
+              <div class="lg"><span class="sw" style="background:var(--accent-2)"></span> Stocks <span class="a num">$214.4k</span></div>
+              <div class="lg"><span class="sw" style="background:var(--warn)"></span> Crypto <span class="a num">$88.1k</span></div>
+              <div class="lg"><span class="sw" style="background:var(--pos)"></span> AI Capital <span class="a num">$122.5k</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOP MOVERS -->
+        <div class="card">
+          <div class="ch"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg></span><span class="t">Top movers</span><span class="more">today</span></div>
+          <div class="cb" style="padding:8px 12px">
+            <div class="movers" id="movers"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MISSION CONTROL -->
+      <div class="card">
+        <div class="ch"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="t">Mission control</span><span class="more" id="burn">burn $0.243 · this cycle</span></div>
+        <div class="cb" style="padding:6px 16px 12px">
+          <div class="agents" id="agents"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= CHAT RAIL ================= -->
+    <div class="rail">
+      <div class="card chat">
+        <div class="ch"><span class="orb"></span><span class="t">Auto-Analyst</span><span class="more">GPT × Claude</span></div>
+        <div class="chips">
+          <span class="chip" tabindex="0" data-p="/analyze-portfolio">/analyze-portfolio</span>
+          <span class="chip" tabindex="0" data-p="/agent-efficiency">/agent-efficiency</span>
+          <span class="chip" tabindex="0" data-p="/predict-spend">/predict-spend</span>
+        </div>
+        <div class="clog" id="clog">
+          <div class="m ai"><span class="who">Auto-Analyst</span><div class="tx">Morning, Alvaro. Net worth is <b>+0.67%</b> on the day and everything's healthy — one agent's holding for your approval. What would you like to look at?</div></div>
+          <div class="m me"><span class="who">You</span><div class="tx">/analyze-portfolio</div></div>
+          <div class="m ai"><span class="who">Auto-Analyst</span>
+            <div class="tx">You're a touch heavy in <b>Crypto</b> (18% vs 12% target). Here's the 30-day trajectory — trend is up and to the right:</div>
+            <div class="cwrap"><div class="cc">Net worth · 30 days</div><canvas width="300" height="96" data-chart="line"></canvas></div>
+          </div>
+        </div>
+        <form class="inbar" id="inbar" autocomplete="off">
+          <input id="inp" placeholder="Ask your life-OS anything…" aria-label="Message Auto-Analyst"/>
+          <button type="submit" aria-label="Send"><svg class="i" viewBox="0 0 24 24" style="width:17px;height:17px;stroke:#fff"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var css = getComputedStyle(document.documentElement);
+  function tok(n){return css.getPropertyValue(n).trim();}
+
+  /* theme toggle */
+  var btn=document.getElementById('themeBtn');
+  btn.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme');
+    var dark = cur ? cur==='dark' : !matchMedia('(prefers-color-scheme:light)').matches;
+    document.documentElement.setAttribute('data-theme', dark?'light':'dark');
+    setTimeout(function(){css=getComputedStyle(document.documentElement);repaint();},30);
+  });
+
+  /* net worth count-up */
+  (function(){var el=document.getElementById('nw'),target=487320,t0=null,dur=1300;
+    function f(n){return '$'+Math.round(n).toLocaleString('en-US');}
+    if(reduce){el.textContent=f(target);return;}
+    (function step(ts){if(!t0)t0=ts;var p=Math.min((ts-t0)/dur,1);el.textContent=f(target*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step);})(performance.now());
+    requestAnimationFrame(step);
+  })();
+
+  /* top movers */
+  var mv=[['NVDA',2.41],['SOL',5.12],['BTC',3.88],['TSLA',-1.20],['AMD',-2.05],['ETH',1.54]];
+  var mx=Math.max.apply(null,mv.map(function(m){return Math.abs(m[1])}));
+  document.getElementById('movers').innerHTML=mv.map(function(m){
+    var pos=m[1]>=0,c=pos?'var(--pos)':'var(--neg)',w=Math.abs(m[1])/mx*100;
+    return '<div class="mv"><span class="sym">'+m[0]+'</span><span class="track"><i style="width:'+w+'%;background:'+c+'"></i></span>'+
+      '<span class="pc" style="color:'+c+'">'+(pos?'+':'')+m[1].toFixed(2)+'%</span></div>';
+  }).join('');
+
+  /* agents */
+  var ags=[
+    ['finance-agent','reconcile ledger · 340ms','live','RUNNING','b-run'],
+    ['scraper-agent','market snapshot · 210ms','live','RUNNING','b-run'],
+    ['dev-agent','branch feat/ui','waitc','AWAITING','b-wait'],
+    ['context-keeper','folded 12 notes','idlec','IDLE','b-idle'],
+    ['security-warden','last: ACL audit','idlec','IDLE','b-idle']
+  ];
+  document.getElementById('agents').innerHTML=ags.map(function(a){
+    return '<div class="ag '+a[2]+'"><span class="agdot"></span><div><div class="nm">'+a[0]+'</div><div class="meta">'+a[1]+'</div></div><span class="badge '+a[4]+'">'+a[3]+'</span></div>';
+  }).join('');
+
+  /* charts */
+  function spark(cv){var x=cv.getContext('2d'),w=cv.width,h=cv.height,n=28,p=4,pts=[],y=h*.7;
+    for(var i=0;i<n;i++){y+=(Math.random()*10-4)-(i>14?1.4:0);y=Math.max(p,Math.min(h-p,y));pts.push(y);}pts[n-1]=p+3;
+    x.clearRect(0,0,w,h);var ac=tok('--accent'),ac2=tok('--accent-2');
+    var g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,ac+'44');g.addColorStop(1,ac+'00');
+    x.beginPath();x.moveTo(p,pts[0]);for(i=1;i<n;i++)x.lineTo(p+i*((w-2*p)/(n-1)),pts[i]);
+    x.lineTo(w-p,h);x.lineTo(p,h);x.closePath();x.fillStyle=g;x.fill();
+    var lg=x.createLinearGradient(0,0,w,0);lg.addColorStop(0,ac);lg.addColorStop(1,ac2);
+    x.beginPath();x.moveTo(p,pts[0]);for(i=1;i<n;i++)x.lineTo(p+i*((w-2*p)/(n-1)),pts[i]);
+    x.strokeStyle=lg;x.lineWidth=2;x.stroke();
+    x.beginPath();x.arc(w-p,pts[n-1],2.6,0,7);x.fillStyle=ac2;x.fill();}
+  function line(cv){var x=cv.getContext('2d'),w=cv.width,h=cv.height,n=30,p=6,pts=[],y=h*.72;
+    for(var i=0;i<n;i++){y+=(Math.random()*11-5)-(i>15?1.6:0);y=Math.max(p,Math.min(h-p,y));pts.push(y);}pts[n-1]=p+4;
+    x.clearRect(0,0,w,h);var ac=tok('--accent');
+    x.strokeStyle=tok('--line');x.lineWidth=1;for(var gg=1;gg<3;gg++){x.beginPath();x.moveTo(0,h/3*gg);x.lineTo(w,h/3*gg);x.stroke();}
+    var g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,ac+'3a');g.addColorStop(1,ac+'00');
+    x.beginPath();x.moveTo(p,pts[0]);for(i=1;i<n;i++)x.lineTo(p+i*((w-2*p)/(n-1)),pts[i]);
+    x.lineTo(w-p,h);x.lineTo(p,h);x.closePath();x.fillStyle=g;x.fill();
+    x.beginPath();x.moveTo(p,pts[0]);for(i=1;i<n;i++)x.lineTo(p+i*((w-2*p)/(n-1)),pts[i]);
+    x.strokeStyle=ac;x.lineWidth=2;x.stroke();
+    x.beginPath();x.arc(w-p,pts[n-1],3,0,7);x.fillStyle=ac;x.fill();}
+  function bars(cv){var x=cv.getContext('2d'),w=cv.width,h=cv.height,d=[62,88,34,120,54,96,42],p=6;
+    x.clearRect(0,0,w,h);var mxv=Math.max.apply(null,d),ac=tok('--accent'),ac2=tok('--accent-2');
+    d.forEach(function(v,i){var bh=v/mxv*(h-2*p),bx=p+i*((w-2*p)/d.length),bw=(w-2*p)/d.length-5;
+      x.fillStyle=i===3?ac2:ac;x.globalAlpha=i===3?1:.85;
+      var r=3;var yy=h-p-bh;x.beginPath();x.moveTo(bx,yy+r);x.arcTo(bx,yy,bx+r,yy,r);x.arcTo(bx+bw,yy,bx+bw,yy+r,r);x.lineTo(bx+bw,h-p);x.lineTo(bx,h-p);x.closePath();x.fill();});
+    x.globalAlpha=1;}
+  function paint(scope){(scope||document).querySelectorAll('canvas[data-chart]').forEach(function(cv){
+    if(cv.dataset.chart==='line')line(cv);else bars(cv);});}
+
+  /* animated vector mesh (the "futuristic" signal, done in thin lines not neon) */
+  var mesh=document.getElementById('mesh'),mx2=mesh.getContext('2d');
+  var W=mesh.width,H=mesh.height,N=reduce?18:26,nodes=[];
+  for(var i=0;i<N;i++)nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25});
+  function drawMesh(){var col=tok('--mesh');mx2.clearRect(0,0,W,H);
+    for(var a=0;a<N;a++){var na=nodes[a];
+      for(var b=a+1;b<N;b++){var nb=nodes[b],dx=na.x-nb.x,dy=na.y-nb.y,d=Math.hypot(dx,dy);
+        if(d<58){mx2.globalAlpha=(1-d/58)*.55;mx2.strokeStyle=col;mx2.lineWidth=.8;
+          mx2.beginPath();mx2.moveTo(na.x,na.y);mx2.lineTo(nb.x,nb.y);mx2.stroke();}}
+    }
+    mx2.globalAlpha=1;
+    nodes.forEach(function(n){mx2.beginPath();mx2.arc(n.x,n.y,1.4,0,7);mx2.fillStyle=col;mx2.fill();});
+  }
+  function stepMesh(){nodes.forEach(function(n){n.x+=n.vx;n.y+=n.vy;
+    if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;});drawMesh();if(!reduce)requestAnimationFrame(stepMesh);}
+
+  function repaint(){paint();spark(document.getElementById('spark'));drawMesh();}
+  spark(document.getElementById('spark'));paint();stepMesh();
+
+  /* chat */
+  var clog=document.getElementById('clog');
+  function esc(s){return s.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  function add(cls,who,html){var m=document.createElement('div');m.className='m '+cls;
+    m.innerHTML='<span class="who">'+who+'</span><div class="tx">'+html+'</div>';clog.appendChild(m);clog.scrollTop=clog.scrollHeight;}
+  function addChart(intro,cap,type){var m=document.createElement('div');m.className='m ai';
+    m.innerHTML='<span class="who">Auto-Analyst</span><div class="tx">'+intro+'</div><div class="cwrap"><div class="cc">'+cap+'</div><canvas width="300" height="96" data-chart="'+type+'"></canvas></div>';
+    clog.appendChild(m);paint(m);clog.scrollTop=clog.scrollHeight;}
+  var rep={
+    '/analyze-portfolio':function(){addChart('Rebalance signal: trim <b>Crypto</b> toward 12% and add to <b>AI Capital</b>. Risk-adjusted return improves ~1.3%.','Net worth · 30 days','line');},
+    '/agent-efficiency':function(){addChart('<b>scraper-agent</b> is your best cost/leverage. <b>dev-agent</b> is blocked on your approval. Token burn by agent:','Token burn · by agent','bars');},
+    '/predict-spend':function(){add('ai','Auto-Analyst','Month-end projects to <b>$2,140</b> vs <b>$1,900</b> budget — driven by the OpenAI overage. Shift that traffic to Haiku and you land near <b>$1,880</b>.');}
+  };
+  function respond(p){var k=p.trim().toLowerCase();setTimeout(rep[k]||function(){
+    add('ai','Auto-Analyst','Checked the historian and all agents for <b>“'+esc(p)+'”</b> — nothing critical. Net worth <b>+0.67%</b>, one approval waiting on you.');
+  },340);}
+  document.querySelectorAll('.chip').forEach(function(c){function go(){add('me','You',esc(c.dataset.p));respond(c.dataset.p);}
+    c.addEventListener('click',go);c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
+  document.getElementById('inbar').addEventListener('submit',function(e){e.preventDefault();
+    var inp=document.getElementById('inp'),v=inp.value.trim();if(!v)return;add('me','You',esc(v));inp.value='';respond(v);});
+})();
+</script>

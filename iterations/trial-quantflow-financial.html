@@ -1,0 +1,185 @@
+<style>
+  /* Trial-run: "Algorithmic Finance / QuantFlow" aesthetic applied to the FINANCIAL surface.
+     Harvested tokens: bg #09090b · text #fafafa · accent #10b981 · glass rgba(24,24,27,.65)+blur ·
+     32px grid overlay w/ radial mask · Inter + JetBrains Mono. Single dark theme (template commits to it). */
+  :root{
+    --bg:#09090b;--text:#fafafa;--muted:#a1a1aa;--dim:#52525b;
+    --accent:#10b981;--accent-dim:#0b7a56;--glass:rgba(24,24,27,.65);--glass-2:rgba(24,24,27,.85);
+    --border:rgba(63,63,70,.45);--border-2:rgba(63,63,70,.7);
+    --pos:#10b981;--neg:#f43f5e;--warn:#f59e0b;
+    --sans:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Inter,system-ui,sans-serif;
+    --mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;
+    font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;position:relative;min-height:100vh}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:linear-gradient(to right,rgba(255,255,255,.03) 1px,transparent 1px),
+      linear-gradient(to bottom,rgba(255,255,255,.03) 1px,transparent 1px);
+    background-size:32px 32px;-webkit-mask-image:radial-gradient(circle at 60% 20%,#000 30%,transparent 80%);
+    mask-image:radial-gradient(circle at 60% 20%,#000 30%,transparent 80%)}
+  .mono{font-family:var(--mono)}.num{font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:9px}
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--accent)}
+  svg.i{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+  .wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:26px 26px 60px}
+
+  /* top */
+  .top{display:flex;align-items:center;gap:14px;margin-bottom:30px}
+  .logo{display:flex;align-items:center;gap:11px}
+  .logo .mk{width:30px;height:30px;border:1px solid var(--border-2);border-radius:7px;display:grid;place-items:center;color:var(--accent);background:var(--glass)}
+  .logo b{font-weight:600;letter-spacing:-.01em}.logo small{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+  .nav{display:flex;gap:2px;margin-left:12px}
+  .nav a{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:7px 12px;border-radius:6px;cursor:pointer}
+  .nav a.on{color:var(--text)}.nav a.on{background:var(--glass)}
+  .live{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:999px;padding:6px 12px;background:var(--glass)}
+  .live .d{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.4}}
+
+  .glass{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border:1px solid var(--border);border-radius:14px;box-shadow:0 20px 40px -18px rgba(0,0,0,.6)}
+  .pad{padding:20px}
+  .ch{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--border)}
+  .ch .t{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .ch .more{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--dim)}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1fr 300px;gap:8px;align-items:center;overflow:hidden;margin-bottom:20px}
+  .hero .l{padding:26px 28px}
+  .nw{font-size:52px;font-weight:600;letter-spacing:-.03em;line-height:1;margin-top:14px}
+  .nwsub{display:flex;align-items:center;gap:14px;margin-top:14px}
+  .pill{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
+    background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:999px;padding:4px 11px;letter-spacing:.04em}
+  .globe{width:300px;height:230px;display:block}
+  @media(max-width:760px){.hero{grid-template-columns:1fr}.globe{display:none}}
+
+  .grid3{display:grid;grid-template-columns:1.15fr 1fr .95fr;gap:16px}
+  @media(max-width:900px){.grid3{grid-template-columns:1fr}}
+  .stk{display:flex;flex-direction:column}
+  .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+  .row:last-child{border-bottom:0}
+  .row .nm{font-size:13.5px}.row .sub{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+  .row .end{margin-left:auto;font-family:var(--mono);font-weight:500}
+  .up{color:var(--pos)}.down{color:var(--neg)}.muted{color:var(--muted)}
+
+  .alloc{display:flex;height:12px;border-radius:4px;overflow:hidden;margin:2px 0 16px;border:1px solid var(--border)}
+  .alloc i{height:100%}
+  .lg{display:flex;align-items:center;gap:9px;font-size:13px;padding:6px 0}
+  .lg .sw{width:9px;height:9px;border-radius:2px}.lg .a{margin-left:auto;font-family:var(--mono);color:var(--muted);font-size:12px}
+
+  /* strategy-params-style targets card (nod to the template) */
+  .param{padding:13px 0;border-bottom:1px solid var(--border)}.param:last-child{border-bottom:0}
+  .param .h{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+  .param .h b{color:var(--text)}
+  .slide{position:relative;height:4px;background:var(--border-2);border-radius:3px}
+  .slide i{position:absolute;left:0;top:0;height:100%;background:var(--accent);border-radius:3px}
+  .slide .k{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid #09090b;
+    transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(16,185,129,.6)}
+  .bar{height:6px;background:var(--border-2);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+  .bar.warn i{background:var(--warn)}.bar.over i{background:var(--neg)}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+  .kpi{padding:16px 18px}
+  .kpi .k{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .kpi .v{font-size:26px;font-weight:600;margin-top:9px;letter-spacing:-.02em}
+  .kpi .s{font-family:var(--mono);font-size:11px;margin-top:5px}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="logo"><span class="mk"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span><div><b>Life&#183;OS</b><small>Financial Engine</small></div></div>
+    <nav class="nav"><a>Home</a><a class="on">Financial</a><a>Review</a><a>System</a></nav>
+    <span class="live"><span class="d"></span> Markets · Live</span>
+  </div>
+
+  <!-- HERO -->
+  <div class="glass hero">
+    <div class="l">
+      <span class="eyebrow">Total Net Worth</span>
+      <div class="nw num" id="nw">$0</div>
+      <div class="nwsub"><span class="pill">&#9650; +0.67% · +$3,240 today</span><span class="mono" style="font-size:11px;color:var(--dim);letter-spacing:.1em">YTD +18.4%</span></div>
+    </div>
+    <canvas class="globe" id="globe" width="300" height="230" aria-hidden="true"></canvas>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="glass kpi"><div class="k">Liquid</div><div class="v num">$62.3k</div><div class="s muted">13% · cash + savings</div></div>
+    <div class="glass kpi"><div class="k">Invested</div><div class="v num">$302.5k</div><div class="s up">&#9650; 62% · stocks + AI</div></div>
+    <div class="glass kpi"><div class="k">Monthly net</div><div class="v num up">+$2,180</div><div class="s muted">income − burn</div></div>
+  </div>
+
+  <div class="grid3">
+    <!-- ACCOUNTS -->
+    <div class="glass">
+      <div class="ch"><span class="t">Accounts</span><span class="more">5 linked</span></div>
+      <div class="pad stk">
+        <div class="row"><div><div class="nm">SoFi Checking</div><div class="sub">operating</div></div><div class="end">$12,410</div></div>
+        <div class="row"><div><div class="nm">SoFi Savings</div><div class="sub">reserve · 4.2% apy</div></div><div class="end">$49,900</div></div>
+        <div class="row"><div><div class="nm">Brokerage</div><div class="sub">taxable</div></div><div class="end">$214,400</div></div>
+        <div class="row"><div><div class="nm">Fidelity 401k</div><div class="sub">retirement</div></div><div class="end">$88,100</div></div>
+        <div class="row"><div><div class="nm">Crypto</div><div class="sub">self-custody</div></div><div class="end">$122,510</div></div>
+      </div>
+    </div>
+
+    <!-- ALLOCATION + BUDGET -->
+    <div class="stk" style="gap:16px">
+      <div class="glass">
+        <div class="ch"><span class="t">Allocation</span><span class="more">$487.3k</span></div>
+        <div class="pad">
+          <div class="alloc"><i style="width:13%;background:#3f3f46"></i><i style="width:44%;background:var(--accent)"></i><i style="width:18%;background:var(--warn)"></i><i style="width:25%;background:var(--accent-dim)"></i></div>
+          <div class="lg"><span class="sw" style="background:#3f3f46"></span> Cash <span class="a">$62.3k</span></div>
+          <div class="lg"><span class="sw" style="background:var(--accent)"></span> Stocks <span class="a">$214.4k</span></div>
+          <div class="lg"><span class="sw" style="background:var(--warn)"></span> Crypto <span class="a">$88.1k</span></div>
+          <div class="lg"><span class="sw" style="background:var(--accent-dim)"></span> AI Capital <span class="a">$122.5k</span></div>
+        </div>
+      </div>
+      <div class="glass">
+        <div class="ch"><span class="t">Budget · July</span><span class="more">anomaly ×1</span></div>
+        <div class="pad stk" style="gap:12px" id="budget"></div>
+      </div>
+    </div>
+
+    <!-- ALLOCATION TARGETS (strategy-params nod) -->
+    <div class="glass">
+      <div class="ch"><span class="t">Allocation Targets</span><span class="more">rebalance</span></div>
+      <div class="pad">
+        <div class="param"><div class="h"><span>Risk tolerance</span><b class="num">0.5</b></div><div class="slide"><i style="width:50%"></i><span class="k" style="left:50%"></span></div></div>
+        <div class="param"><div class="h"><span>Crypto ceiling</span><b class="num">12%</b></div><div class="slide"><i style="width:24%"></i><span class="k" style="left:24%"></span></div></div>
+        <div class="param"><div class="h"><span>Cash floor</span><b class="num">10%</b></div><div class="slide"><i style="width:20%"></i><span class="k" style="left:20%"></span></div></div>
+        <div class="param"><div class="h"><span>AI Capital target</span><b class="num">28%</b></div><div class="slide"><i style="width:56%"></i><span class="k" style="left:56%"></span></div></div>
+        <div class="param" style="border:0;padding-top:14px"><div class="h" style="margin:0"><span>Signal</span><b class="up">TRIM CRYPTO → +1.3%</b></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* count-up */
+  (function(){var el=document.getElementById('nw'),t=487320,s=null;function f(n){return '$'+Math.round(n).toLocaleString('en-US');}
+    if(reduce){el.textContent=f(t);return;}(function st(ts){if(!s)s=ts;var p=Math.min((ts-s)/1300,1);el.textContent=f(t*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(st);})(performance.now());})();
+  /* budget */
+  var b=[['Anthropic API',128,150,''],['OpenAI API',192,150,'over'],['Groceries',430,600,''],['Subscriptions',88,100,'warn']];
+  document.getElementById('budget').innerHTML=b.map(function(e){var p=Math.min(e[1]/e[2]*100,100);
+    return '<div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px"><span>'+e[0]+'</span><span class="mono muted" style="font-size:11px">$'+e[1]+' / $'+e[2]+'</span></div><div class="bar '+e[3]+'"><i style="width:'+p+'%"></i></div></div>';}).join('');
+  /* rotating particle globe (2D projection — nods to their Three.js sphere, stays self-contained) */
+  var cv=document.getElementById('globe'),x=cv.getContext('2d'),W=cv.width,H=cv.height,R=88,cx=W/2,cy=H/2+6;
+  var pts=[],N=reduce?160:340;
+  for(var i=0;i<N;i++){var u=Math.random(),v=Math.random(),th=2*Math.PI*u,ph=Math.acos(2*v-1);
+    pts.push({x:Math.sin(ph)*Math.cos(th),y:Math.sin(ph)*Math.sin(th),z:Math.cos(ph)});}
+  var ang=0;
+  function draw(){x.clearRect(0,0,W,H);ang+=reduce?0:.0045;var ca=Math.cos(ang),sa=Math.sin(ang);
+    for(var i=0;i<N;i++){var p=pts[i],rx=p.x*ca-p.z*sa,rz=p.x*sa+p.z*ca,ry=p.y;
+      var depth=(rz+1)/2;var px=cx+rx*R,py=cy+ry*R;
+      x.globalAlpha=.15+depth*.75;x.fillStyle='#10b981';
+      x.beginPath();x.arc(px,py,.6+depth*1.5,0,7);x.fill();}
+    x.globalAlpha=1;
+    if(!reduce)requestAnimationFrame(draw);}
+  draw();
+})();
+</script>
