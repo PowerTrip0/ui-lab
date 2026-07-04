@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SYSTEM · Telemetry — Claude AI PC</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          base: '#0A0A0A',
+          surface: '#171717',
+          n950: '#0A0A0A', n900: '#171717', n800: '#262626',
+          n400: '#A3A3A3', n50: '#FAFAFA',
+          emerald: { 400: '#34D399', 500: '#10B981', 600: '#059669' },
+          cyan: { 400: '#22D3EE' },
+        },
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+          display: ['Geist', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        },
+        boxShadow: {
+          float: '0 30px 80px -20px rgba(0,0,0,0.8)',
+          glow: '0 0 24px -2px rgba(16,185,129,0.45)',
+        },
+      },
+    },
+  };
+</script>
+<style>
+  :root { color-scheme: dark; }
+  html, body { background: #0A0A0A; }
+  body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  ::selection { background: #A7F3D0; color: #064E3B; }
+
+  .tnum { font-variant-numeric: tabular-nums; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Matte noise texture */
+  .noise::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60;
+    opacity: 0.035; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .card-glass {
+    background: linear-gradient(180deg, rgba(23,23,23,0.66), rgba(10,10,10,0.55));
+    border: 1px solid rgba(255,255,255,0.06);
+    backdrop-filter: blur(10px);
+  }
+  .hairline { border-color: rgba(255,255,255,0.06); }
+
+  .live-dot { position: relative; }
+  .live-dot::after {
+    content: ""; position: absolute; inset: -4px; border-radius: 9999px;
+    box-shadow: 0 0 0 0 rgba(16,185,129,0.5);
+    animation: pulse 2.2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.45); }
+    70% { box-shadow: 0 0 0 8px rgba(16,185,129,0); }
+    100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+  }
+
+  /* Scroll reveal */
+  .reveal { opacity: 0; transform: translateY(22px); filter: blur(6px);
+    transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1), filter .7s ease; }
+  .reveal.in { opacity: 1; transform: none; filter: none; }
+
+  .bar { transform-origin: bottom; animation: barfloat 3.4s ease-in-out infinite; }
+  @keyframes barfloat {
+    0%,100% { transform: scaleY(var(--h)); }
+    50% { transform: scaleY(calc(var(--h) * 0.82)); }
+  }
+
+  .spin-slow { animation: spin 26s linear infinite; transform-origin: center; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .draw { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 2.6s ease forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid #34D399; outline-offset: 3px; border-radius: 8px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important; scroll-behavior: auto !important;
+    }
+    .reveal { opacity: 1; transform: none; filter: none; }
+    .draw { stroke-dashoffset: 0; }
+    .live-dot::after { display: none; }
+    [data-packet] { display: none; }
+  }
+</style>
+</head>
+<body class="noise font-sans bg-base text-n50 min-h-screen overflow-x-hidden">
+
+  <!-- Ambient glows -->
+  <div aria-hidden="true" class="fixed inset-0 -z-10 pointer-events-none">
+    <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[820px] h-[520px] max-w-[120vw] rounded-full blur-[120px]" style="background:radial-gradient(closest-side, rgba(16,185,129,0.16), transparent 70%)"></div>
+    <div class="absolute bottom-0 right-0 w-[520px] h-[420px] max-w-[90vw] rounded-full blur-[120px]" style="background:radial-gradient(closest-side, rgba(34,211,238,0.10), transparent 70%)"></div>
+  </div>
+
+  <!-- ===== Header / command bar ===== -->
+  <header class="sticky top-0 z-50 px-3 sm:px-5 pt-3">
+    <div class="max-w-[1360px] mx-auto card-glass rounded-full px-3 sm:px-4 h-14 flex items-center gap-3">
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="grid place-items-center w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 shadow-glow">
+          <iconify-icon icon="lucide:activity" class="text-emerald-400 text-lg"></iconify-icon>
+        </span>
+        <div class="leading-tight">
+          <p class="font-display font-600 text-[13px] tracking-tight">claude-ai-pc</p>
+          <p class="font-mono text-[10px] text-n400 -mt-0.5">SYSTEM · telemetry</p>
+        </div>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-1 mx-auto font-mono text-[12px] text-n400">
+        <a href="#health" class="px-3 py-1.5 rounded-full hover:bg-white/5 hover:text-n50 transition">health</a>
+        <a href="#agents" class="px-3 py-1.5 rounded-full hover:bg-white/5 hover:text-n50 transition">agents</a>
+        <a href="#services" class="px-3 py-1.5 rounded-full hover:bg-white/5 hover:text-n50 transition">services</a>
+        <a href="#stream" class="px-3 py-1.5 rounded-full hover:bg-white/5 hover:text-n50 transition">stream</a>
+      </nav>
+
+      <button class="ml-auto lg:ml-0 flex items-center gap-2 rounded-full bg-n950/70 border border-white/10 px-2.5 sm:px-3 py-1.5 text-n400 hover:text-n50 hover:border-white/20 transition" aria-label="Open command bar">
+        <span class="hidden sm:flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#FF5F57]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#FEBC2E]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#28C840]"></span>
+        </span>
+        <iconify-icon icon="lucide:search" class="text-sm sm:hidden"></iconify-icon>
+        <span class="font-mono text-[11px] hidden sm:inline">search</span>
+        <kbd class="font-mono text-[10px] bg-white/5 border border-white/10 rounded px-1.5 py-0.5">⌘K</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-[1360px] mx-auto px-3 sm:px-5 pb-16">
+
+    <!-- ===== Hero status strip ===== -->
+    <section class="pt-6 sm:pt-10 reveal">
+      <div class="inline-flex items-center gap-2 rounded-full bg-n950/80 border border-white/10 px-3 py-1 mb-5">
+        <span class="live-dot w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span class="font-mono text-[11px] text-emerald-400">ALL SYSTEMS NOMINAL</span>
+      </div>
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+          <h1 class="font-display font-600 tracking-tight leading-[1.05] text-3xl sm:text-5xl">
+            Background activity
+          </h1>
+          <p class="text-n400 mt-2 max-w-xl text-sm sm:text-base">
+            Real-time telemetry for the always-on box — machine health, the live agent fleet, hosted services, and the scheduled-task loop.
+          </p>
+        </div>
+        <dl class="flex gap-6 shrink-0">
+          <div>
+            <dt class="font-mono text-[10px] text-n400 uppercase tracking-wider">uptime</dt>
+            <dd class="font-mono text-lg tnum text-n50">6d 04:12</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-[10px] text-n400 uppercase tracking-wider">total burn</dt>
+            <dd class="font-mono text-lg tnum text-emerald-400">$0.263</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-[10px] text-n400 uppercase tracking-wider">tasks</dt>
+            <dd class="font-mono text-lg tnum text-n50">12<span class="text-n400 text-xs">/12</span></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ===== Machine health stat cards ===== -->
+    <section id="health" class="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 reveal">
+      <!-- CPU -->
+      <div class="card-glass rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[10px] uppercase tracking-wider text-n400">CPU</span>
+          <iconify-icon icon="lucide:cpu" class="text-n400"></iconify-icon>
+        </div>
+        <p class="font-mono text-3xl tnum mt-3 mb-2">17<span class="text-lg text-n400">%</span></p>
+        <div class="h-1.5 rounded-full bg-white/5 overflow-hidden">
+          <div class="h-full rounded-full bg-gradient-to-r from-emerald-600 to-emerald-400" style="width:17%"></div>
+        </div>
+        <p class="font-mono text-[10px] text-n400 mt-2">16 threads · 3.6 GHz</p>
+      </div>
+      <!-- Memory -->
+      <div class="card-glass rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[10px] uppercase tracking-wider text-n400">MEMORY</span>
+          <iconify-icon icon="lucide:memory-stick" class="text-n400"></iconify-icon>
+        </div>
+        <p class="font-mono text-3xl tnum mt-3 mb-2">41<span class="text-lg text-n400">%</span></p>
+        <div class="h-1.5 rounded-full bg-white/5 overflow-hidden">
+          <div class="h-full rounded-full bg-gradient-to-r from-emerald-600 to-emerald-400" style="width:41%"></div>
+        </div>
+        <p class="font-mono text-[10px] text-n400 mt-2">13.1 / 32 GB</p>
+      </div>
+      <!-- Disk -->
+      <div class="card-glass rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[10px] uppercase tracking-wider text-n400">DISK</span>
+          <iconify-icon icon="lucide:hard-drive" class="text-n400"></iconify-icon>
+        </div>
+        <p class="font-mono text-3xl tnum mt-3 mb-2">63<span class="text-lg text-n400">%</span></p>
+        <div class="h-1.5 rounded-full bg-white/5 overflow-hidden">
+          <div class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400" style="width:63%"></div>
+        </div>
+        <p class="font-mono text-[10px] text-n400 mt-2">C:\ 1.2 TB NVMe</p>
+      </div>
+      <!-- Uptime -->
+      <div class="card-glass rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[10px] uppercase tracking-wider text-n400">UPTIME</span>
+          <iconify-icon icon="lucide:power" class="text-emerald-400"></iconify-icon>
+        </div>
+        <p class="font-mono text-3xl tnum mt-3 mb-2">6d</p>
+        <div class="flex items-end gap-0.5 h-6" aria-hidden="true">
+          <!-- tiny sparkline bars -->
+          <span class="bar w-full bg-emerald-500/70 rounded-sm" style="--h:.5"></span>
+          <span class="bar w-full bg-emerald-500/70 rounded-sm" style="--h:.7"></span>
+          <span class="bar w-full bg-emerald-500/70 rounded-sm" style="--h:.55"></span>
+          <span class="bar w-full bg-emerald-500/70 rounded-sm" style="--h:.85"></span>
+          <span class="bar w-full bg-emerald-500/70 rounded-sm" style="--h:.65"></span>
+          <span class="bar w-full bg-emerald-400 rounded-sm" style="--h:1"></span>
+          <span class="bar w-full bg-emerald-500/70 rounded-sm" style="--h:.75"></span>
+          <span class="bar w-full bg-emerald-500/70 rounded-sm" style="--h:.9"></span>
+        </div>
+        <p class="font-mono text-[10px] text-n400 mt-2">last boot 06-28 21:48</p>
+      </div>
+    </section>
+
+    <!-- ===== Main grid ===== -->
+    <div class="mt-3 grid grid-cols-1 lg:grid-cols-3 gap-3">
+
+      <!-- Throughput telemetry chart -->
+      <section class="lg:col-span-2 card-glass rounded-2xl p-4 sm:p-5 reveal">
+        <div class="flex items-center justify-between mb-1">
+          <div>
+            <h2 class="font-display font-500 text-lg">System throughput</h2>
+            <p class="font-mono text-[11px] text-n400">events / min · last 60 min</p>
+          </div>
+          <div class="flex items-center gap-3 font-mono text-[11px]">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-emerald-400"></span>agents</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-cyan-400"></span>services</span>
+          </div>
+        </div>
+
+        <div class="relative">
+          <svg viewBox="0 0 720 240" class="w-full h-48 sm:h-56" preserveAspectRatio="none" role="img" aria-label="Throughput chart: agent and service event rates over the last hour">
+            <defs>
+              <linearGradient id="emArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10B981" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="cyLine" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#22D3EE"/>
+                <stop offset="100%" stop-color="#34D399"/>
+              </linearGradient>
+            </defs>
+            <!-- grid -->
+            <g stroke="rgba(255,255,255,0.05)" stroke-width="1">
+              <line x1="0" y1="60" x2="720" y2="60"/>
+              <line x1="0" y1="120" x2="720" y2="120"/>
+              <line x1="0" y1="180" x2="720" y2="180"/>
+            </g>
+            <!-- agent area + line -->
+            <path d="M0,170 C60,150 100,120 160,132 C220,144 250,90 320,100 C390,110 420,60 480,78 C540,96 580,54 640,70 C680,80 700,66 720,74 L720,240 L0,240 Z" fill="url(#emArea)"/>
+            <path id="line-agents" class="draw" d="M0,170 C60,150 100,120 160,132 C220,144 250,90 320,100 C390,110 420,60 480,78 C540,96 580,54 640,70 C680,80 700,66 720,74" fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- service line -->
+            <path id="line-svc" class="draw" style="animation-delay:.3s" d="M0,200 C70,196 110,182 170,188 C240,195 270,160 340,168 C410,176 440,150 500,158 C560,166 600,148 660,152 C690,154 705,150 720,152" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+            <!-- data packets -->
+            <circle data-packet r="3.5" fill="#34D399">
+              <animateMotion dur="6s" repeatCount="indefinite" rotate="auto"
+                path="M0,170 C60,150 100,120 160,132 C220,144 250,90 320,100 C390,110 420,60 480,78 C540,96 580,54 640,70 C680,80 700,66 720,74"/>
+            </circle>
+            <circle data-packet r="2.5" fill="#22D3EE">
+              <animateMotion dur="7.5s" repeatCount="indefinite" rotate="auto"
+                path="M0,200 C70,196 110,182 170,188 C240,195 270,160 340,168 C410,176 440,150 500,158 C560,166 600,148 660,152 C690,154 705,150 720,152"/>
+            </circle>
+          </svg>
+        </div>
+        <div class="flex justify-between font-mono text-[10px] text-n400 mt-1 px-1">
+          <span>-60m</span><span>-45m</span><span>-30m</span><span>-15m</span><span>now</span>
+        </div>
+      </section>
+
+      <!-- Agent cost donut / compute -->
+      <section id="agents" class="card-glass rounded-2xl p-4 sm:p-5 reveal">
+        <h2 class="font-display font-500 text-lg mb-1">Agent burn</h2>
+        <p class="font-mono text-[11px] text-n400 mb-3">cost distribution · session</p>
+        <div class="flex items-center gap-4">
+          <svg viewBox="0 0 120 120" class="w-28 h-28 shrink-0" role="img" aria-label="Agent cost distribution donut">
+            <g class="spin-slow" style="transform-origin:60px 60px">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="12"/>
+              <!-- segments: circumference ~289. finance .082/.263=31%, dev .140/.263=53%, scraper .041/.263=16% -->
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#34D399" stroke-width="12" stroke-dasharray="90 199" stroke-dashoffset="0" transform="rotate(-90 60 60)" stroke-linecap="butt"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#F59E0B" stroke-width="12" stroke-dasharray="152 137" stroke-dashoffset="-90" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#22D3EE" stroke-width="12" stroke-dasharray="47 242" stroke-dashoffset="-242" transform="rotate(-90 60 60)"/>
+            </g>
+            <text x="60" y="56" text-anchor="middle" class="font-mono" fill="#FAFAFA" font-size="17" style="font-variant-numeric:tabular-nums">$0.26</text>
+            <text x="60" y="72" text-anchor="middle" class="font-mono" fill="#A3A3A3" font-size="8">TOTAL BURN</text>
+          </svg>
+          <ul class="font-mono text-[11px] space-y-2 flex-1">
+            <li class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>finance</span><span class="tnum">$0.082</span></li>
+            <li class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full" style="background:#F59E0B"></span>dev</span><span class="tnum">$0.140</span></li>
+            <li class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>scraper</span><span class="tnum">$0.041</span></li>
+            <li class="flex items-center justify-between text-n400"><span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-white/20"></span>ctx-keeper</span><span class="tnum">$0.000</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Live agent matrix -->
+      <section class="lg:col-span-2 card-glass rounded-2xl p-4 sm:p-5 reveal">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="font-display font-500 text-lg">Live agent matrix</h2>
+            <p class="font-mono text-[11px] text-n400">fleet state · latency · cost</p>
+          </div>
+          <span class="font-mono text-[11px] text-emerald-400 flex items-center gap-1.5">
+            <span class="live-dot w-2 h-2 rounded-full bg-emerald-500"></span>2 running
+          </span>
+        </div>
+        <div class="overflow-x-auto no-scrollbar">
+          <table class="w-full font-mono text-[12px] min-w-[440px]">
+            <thead>
+              <tr class="text-n400 text-left border-b hairline">
+                <th class="font-400 font-normal py-2 pr-3">agent</th>
+                <th class="font-400 font-normal py-2 px-3">state</th>
+                <th class="font-400 font-normal py-2 px-3 text-right">latency</th>
+                <th class="font-400 font-normal py-2 pl-3 text-right">cost</th>
+              </tr>
+            </thead>
+            <tbody class="tnum">
+              <tr class="border-b hairline hover:bg-white/[0.03] transition">
+                <td class="py-2.5 pr-3 text-n50">finance-agent</td>
+                <td class="py-2.5 px-3"><span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 px-2 py-0.5"><span class="live-dot w-1.5 h-1.5 rounded-full bg-emerald-500"></span>RUNNING</span></td>
+                <td class="py-2.5 px-3 text-right text-n400">240ms</td>
+                <td class="py-2.5 pl-3 text-right text-emerald-400">$0.082</td>
+              </tr>
+              <tr class="border-b hairline hover:bg-white/[0.03] transition">
+                <td class="py-2.5 pr-3 text-n50">scraper-agent</td>
+                <td class="py-2.5 px-3"><span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 px-2 py-0.5"><span class="live-dot w-1.5 h-1.5 rounded-full bg-emerald-500"></span>RUNNING</span></td>
+                <td class="py-2.5 px-3 text-right text-n400">180ms</td>
+                <td class="py-2.5 pl-3 text-right text-emerald-400">$0.041</td>
+              </tr>
+              <tr class="border-b hairline hover:bg-white/[0.03] transition">
+                <td class="py-2.5 pr-3 text-n50">dev-agent</td>
+                <td class="py-2.5 px-3"><span class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400 px-2 py-0.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>AWAITING</span></td>
+                <td class="py-2.5 px-3 text-right text-n400">—</td>
+                <td class="py-2.5 pl-3 text-right text-n50">$0.140</td>
+              </tr>
+              <tr class="hover:bg-white/[0.03] transition">
+                <td class="py-2.5 pr-3 text-n400">context-keeper</td>
+                <td class="py-2.5 px-3"><span class="inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-white/10 text-n400 px-2 py-0.5"><span class="w-1.5 h-1.5 rounded-full bg-white/30"></span>IDLE</span></td>
+                <td class="py-2.5 px-3 text-right text-n400">—</td>
+                <td class="py-2.5 pl-3 text-right text-n400">$0.000</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="border-t hairline text-n400">
+                <td class="py-2.5 pr-3" colspan="3">total burn · session</td>
+                <td class="py-2.5 pl-3 text-right text-emerald-400">$0.263</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- Compute projection bars -->
+      <section class="card-glass rounded-2xl p-4 sm:p-5 reveal">
+        <h2 class="font-display font-500 text-lg mb-1">Compute load</h2>
+        <p class="font-mono text-[11px] text-n400 mb-4">rolling 12-min window</p>
+        <div class="flex items-end justify-between gap-1.5 h-28" aria-hidden="true">
+          <span class="bar flex-1 bg-gradient-to-t from-emerald-600 to-emerald-400 rounded-sm" style="--h:.4;animation-delay:0s"></span>
+          <span class="bar flex-1 bg-gradient-to-t from-emerald-600 to-emerald-400 rounded-sm" style="--h:.62;animation-delay:.2s"></span>
+          <span class="bar flex-1 bg-gradient-to-t from-emerald-600 to-emerald-400 rounded-sm" style="--h:.5;animation-delay:.4s"></span>
+          <span class="bar flex-1 bg-gradient-to-t from-emerald-600 to-emerald-400 rounded-sm" style="--h:.78;animation-delay:.6s"></span>
+          <span class="bar flex-1 bg-gradient-to-t from-emerald-600 to-emerald-400 rounded-sm" style="--h:.55;animation-delay:.8s"></span>
+          <span class="bar flex-1 bg-gradient-to-t from-cyan-400 to-emerald-400 rounded-sm" style="--h:.92;animation-delay:1s"></span>
+          <span class="bar flex-1 bg-gradient-to-t from-emerald-600 to-emerald-400 rounded-sm" style="--h:.68;animation-delay:1.2s"></span>
+          <span class="bar flex-1 bg-gradient-to-t from-emerald-600 to-emerald-400 rounded-sm" style="--h:.45;animation-delay:1.4s"></span>
+          <span class="bar flex-1 bg-gradient-to-t from-emerald-600 to-emerald-400 rounded-sm" style="--h:.72;animation-delay:1.6s"></span>
+        </div>
+        <div class="flex justify-between font-mono text-[10px] text-n400 mt-2">
+          <span>peak 0.92</span><span>avg 0.63</span>
+        </div>
+      </section>
+
+      <!-- Services -->
+      <section id="services" class="card-glass rounded-2xl p-4 sm:p-5 reveal">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display font-500 text-lg">Services</h2>
+          <span class="font-mono text-[11px] text-emerald-400">6 nominal</span>
+        </div>
+        <ul class="space-y-2 font-mono text-[12px]">
+          <li class="flex items-center justify-between rounded-xl bg-white/[0.02] border hairline px-3 py-2.5">
+            <span class="flex items-center gap-2.5"><span class="live-dot w-2 h-2 rounded-full bg-emerald-500"></span>historian-api</span>
+            <span class="text-n400">200 · :8787</span>
+          </li>
+          <li class="flex items-center justify-between rounded-xl bg-white/[0.02] border hairline px-3 py-2.5">
+            <span class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>ib-gateway</span>
+            <span class="text-n400">logged in</span>
+          </li>
+          <li class="flex items-center justify-between rounded-xl bg-white/[0.02] border hairline px-3 py-2.5">
+            <span class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>nas-backup</span>
+            <span class="text-n400">last 03:15</span>
+          </li>
+          <li class="flex items-center justify-between rounded-xl bg-white/[0.02] border hairline px-3 py-2.5">
+            <span class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>trading-export</span>
+            <span class="text-n400">market closed</span>
+          </li>
+          <li class="flex items-center justify-between rounded-xl bg-white/[0.02] border hairline px-3 py-2.5">
+            <span class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>startup-recovery</span>
+            <span class="text-n400">armed</span>
+          </li>
+          <li class="flex items-center justify-between rounded-xl bg-white/[0.02] border hairline px-3 py-2.5">
+            <span class="flex items-center gap-2.5"><span class="live-dot w-2 h-2 rounded-full bg-emerald-500"></span>deadman-ping</span>
+            <span class="text-n400">28s ago</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Scheduled tasks -->
+      <section class="card-glass rounded-2xl p-4 sm:p-5 reveal">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display font-500 text-lg">Scheduled tasks</h2>
+          <span class="font-mono text-[11px] text-emerald-400">12/12 nominal</span>
+        </div>
+        <div class="grid grid-cols-6 gap-1.5 mb-4" aria-hidden="true">
+          <!-- 12 status nodes -->
+          <span class="aspect-square rounded-md bg-emerald-500/15 border border-emerald-500/30 grid place-items-center"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span></span>
+          <span class="aspect-square rounded-md bg-emerald-500/15 border border-emerald-500/30 grid place-items-center"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span></span>
+          <span class="aspect-square rounded-md bg-emerald-500/15 border border-emerald-500/30 grid place-items-center"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span></span>
+          <span class="aspect-square rounded-md bg-emerald-500/15 border border-emerald-500/30 grid place-items-center"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span></span>
+          <span class="aspect-square rounded-md bg-emerald-500/15 border border-emerald-500/30 grid place-items-center"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span></span>
+          <span class="aspect-square rounded-md bg-emerald-500/15 border border-emerald-500/30 grid place-items-center"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span></span>
+          <span class="aspect-square rounded-md bg-emerald-500/15 border border-emerald-500/30 grid place-items-center"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span></span>
+          <span class="aspect-square rounded-md bg-emerald-500/15 border border-emerald-500/30 grid place-items-center"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span></span>
+          <span class="aspect-square rounded-md bg-emerald-500/15 border border-emerald-500/30 grid place-items-center"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span></span>
+          <span class="aspect-square rounded-md bg-emerald-500/15 border border-emerald-500/30 grid place-items-center"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span></span>
+          <span class="aspect-square rounded-md bg-emerald-500/15 border border-emerald-500/30 grid place-items-center"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span></span>
+          <span class="aspect-square rounded-md bg-emerald-500/15 border border-emerald-500/30 grid place-items-center"><span class="live-dot w-1.5 h-1.5 rounded-full bg-emerald-400"></span></span>
+        </div>
+        <ul class="font-mono text-[11px] text-n400 space-y-2">
+          <li class="flex items-center justify-between"><span class="text-n50">standing-rules-ping</span><span>next 08:07</span></li>
+          <li class="flex items-center justify-between"><span class="text-n50">nas-backup</span><span>next 03:15</span></li>
+          <li class="flex items-center justify-between"><span class="text-n50">ib-gateway-watch</span><span>every 5m</span></li>
+        </ul>
+      </section>
+
+      <!-- Telemetry event stream -->
+      <section id="stream" class="lg:col-span-3 card-glass rounded-2xl p-4 sm:p-5 reveal">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="font-display font-500 text-lg">Telemetry stream</h2>
+            <p class="font-mono text-[11px] text-n400">recent events · live tail</p>
+          </div>
+          <span class="font-mono text-[11px] text-n400 flex items-center gap-1.5"><span class="live-dot w-2 h-2 rounded-full bg-emerald-500"></span>tailing</span>
+        </div>
+        <div class="font-mono text-[12px] space-y-0.5 max-h-72 overflow-y-auto no-scrollbar">
+          <!-- rows: ts, level, source, msg -->
+          <div class="flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-white/[0.03]">
+            <span class="text-n400 tnum shrink-0">04:12:07</span>
+            <span class="shrink-0 w-14 text-emerald-400">OK</span>
+            <span class="text-n400 shrink-0 w-28 truncate">deadman-ping</span>
+            <span class="text-n50">heartbeat 200 · healthchecks.io ack</span>
+          </div>
+          <div class="flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-white/[0.03]">
+            <span class="text-n400 tnum shrink-0">04:11:52</span>
+            <span class="shrink-0 w-14 text-cyan-400">INFO</span>
+            <span class="text-n400 shrink-0 w-28 truncate">scraper-agent</span>
+            <span class="text-n50">fetched 42 rows → tier2/inbox</span>
+          </div>
+          <div class="flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-white/[0.03]">
+            <span class="text-n400 tnum shrink-0">04:11:40</span>
+            <span class="shrink-0 w-14 text-emerald-400">OK</span>
+            <span class="text-n400 shrink-0 w-28 truncate">historian-api</span>
+            <span class="text-n50">GET /work-leases 200 · 18ms</span>
+          </div>
+          <div class="flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-white/[0.03]">
+            <span class="text-n400 tnum shrink-0">04:11:33</span>
+            <span class="shrink-0 w-14 text-emerald-400">OK</span>
+            <span class="text-n400 shrink-0 w-28 truncate">finance-agent</span>
+            <span class="text-n50">lease acquired · categorize batch #7</span>
+          </div>
+          <div class="flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-white/[0.03]">
+            <span class="text-n400 tnum shrink-0">04:10:58</span>
+            <span class="shrink-0 w-14 text-amber-400">WARN</span>
+            <span class="text-n400 shrink-0 w-28 truncate">dev-agent</span>
+            <span class="text-n50">awaiting human go · write blocked by policy</span>
+          </div>
+          <div class="flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-white/[0.03]">
+            <span class="text-n400 tnum shrink-0">04:09:14</span>
+            <span class="shrink-0 w-14 text-cyan-400">INFO</span>
+            <span class="text-n400 shrink-0 w-28 truncate">trading-export</span>
+            <span class="text-n50">market closed · export deferred to 09:30 ET</span>
+          </div>
+          <div class="flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-white/[0.03]">
+            <span class="text-n400 tnum shrink-0">03:15:02</span>
+            <span class="shrink-0 w-14 text-emerald-400">OK</span>
+            <span class="text-n400 shrink-0 w-28 truncate">nas-backup</span>
+            <span class="text-n50">snapshot complete · 4.2 GB → nas-claude</span>
+          </div>
+          <div class="flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-white/[0.03]">
+            <span class="text-n400 tnum shrink-0">02:48:11</span>
+            <span class="shrink-0 w-14 text-emerald-400">OK</span>
+            <span class="text-n400 shrink-0 w-28 truncate">ib-gateway</span>
+            <span class="text-n50">PREFLIGHT OK · session refreshed</span>
+          </div>
+          <div class="flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-white/[0.03]">
+            <span class="text-n400 tnum shrink-0">02:00:00</span>
+            <span class="shrink-0 w-14 text-cyan-400">INFO</span>
+            <span class="text-n400 shrink-0 w-28 truncate">context-keeper</span>
+            <span class="text-n50">idle · context repo in sync</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[11px] text-n400">
+      <span>claude-ai-pc · win11 pro · master orchestrator</span>
+      <span class="flex items-center gap-2"><span class="live-dot w-2 h-2 rounded-full bg-emerald-500"></span>telemetry live · mock data</span>
+    </footer>
+  </main>
+
+  <script>
+    // Scroll reveal via IntersectionObserver
+    (function () {
+      var els = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window)) {
+        els.forEach(function (e) { e.classList.add('in'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.12 });
+      els.forEach(function (e) { io.observe(e); });
+    })();
+  </script>
+</body>
+</html>

@@ -39,10 +39,18 @@
 <script>
   // Registry of iterations — newest additions go at the top of their group.
   var ITER = [
-    {id:"vectorline-os",        name:"Vectorline · Full Nav",     file:"iterations/vectorline-os.html",            tag:"structure locked"},
-    {id:"vectorline-home",      name:"Vectorline · Home",         file:"iterations/vectorline-home.html"},
-    {id:"quantflow-financial",  name:"QuantFlow · Financial",     file:"iterations/trial-quantflow-financial.html", tag:"aura harvest"},
-    {id:"cyberpunk",            name:"Cyberpunk (retired)",       file:"iterations/cyberpunk-mission-control.html", tag:"too much"}
+    // 6 surface skins (2026-07-04 — one aesthetic per surface)
+    {id:"home-apex",           name:"Home · Apex",            file:"iterations/home-apex.html",             tag:"lime bento"},
+    {id:"financial-ss",        name:"Financial · State Street", file:"iterations/financial-statestreet.html", tag:"warm editorial"},
+    {id:"review-sakura",       name:"Review · Sakura",         file:"iterations/review-sakura.html",          tag:"approval queue"},
+    {id:"work-nexora",         name:"Work · Nexora",           file:"iterations/work-nexora.html",            tag:"command center"},
+    {id:"system-telemetry",    name:"System · Telemetry",      file:"iterations/system-telemetry.html",       tag:"monitoring"},
+    {id:"claude-neuralcore",   name:"Claude · Neural Core",    file:"iterations/claude-neuralcore.html",      tag:"3D brain HUD"},
+    // earlier explorations
+    {id:"vectorline-os",       name:"Vectorline · Full Nav",   file:"iterations/vectorline-os.html",          tag:"earlier"},
+    {id:"vectorline-home",     name:"Vectorline · Home",       file:"iterations/vectorline-home.html",        tag:"earlier"},
+    {id:"quantflow-financial", name:"QuantFlow · Financial",   file:"iterations/trial-quantflow-financial.html", tag:"earlier"},
+    {id:"cyberpunk",           name:"Cyberpunk",               file:"iterations/cyberpunk-mission-control.html", tag:"retired"}
   ];
   var tabs=document.getElementById('tabs'),frame=document.getElementById('frame'),
       note=document.getElementById('note'),openNew=document.getElementById('openNew');
